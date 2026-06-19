@@ -8,6 +8,7 @@ from utils.data_processor import (
     enrich_sales_data
 )
 from utils.api_handler import fetch_all_products, create_product_mapping
+from utils.refresh_drive_token import get_valid_token, upload_file_to_drive
 
 def get_user_filters(parsed_data):
     """
@@ -135,8 +136,17 @@ def main():
         
         print(f"   ✓ Report saved to: {OUTPUT_REPORT_PATH}")
 
+        # --- STEP 13: OPTIONAL DRIVE UPLOAD ---
+        print("\n   [10/10] Uploading report to Google Drive (optional)...")
+        access_token = get_valid_token()
+        if access_token:
+            upload_file_to_drive(OUTPUT_REPORT_PATH, "sales_report.txt", access_token)
+            upload_file_to_drive(OUTPUT_DATA_PATH, "cleaned_sales_data.csv", access_token, mime_type="text/csv")
+        else:
+            print("   ! Skipping Drive upload (no valid credentials).")
+
         # --- FINAL SUCCESS ---
-        print("\n   [10/10] Process Complete!")
+        print("\n   [11/11] Process Complete!")
         print("="*40)
 
     except Exception as e:
